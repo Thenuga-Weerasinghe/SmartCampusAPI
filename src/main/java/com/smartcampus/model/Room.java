@@ -1,50 +1,40 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.smartcampus.model;
 
-/**
- *
- * @author thenu
- */
-
+import java.util.ArrayList;
+import java.util.List;
 
 public class Room {
-    private int id;
-    private String name;
-    private int capacity;
 
-    // Constructor
-    public Room(int id, String name, int capacity) {
+    private String id;        // e.g. "LIB-301"
+    private String name;      // e.g. "Library Quiet Study"
+    private int capacity;     // e.g. 50
+    private List<String> sensorIds = new ArrayList<>();  // e.g. ["TEMP-001", "OCC-001"]
+
+    // ─── No-arg constructor (REQUIRED by Jackson for deserialization) ─
+    // When Jackson reads JSON like {"id":"LIB-301",...}, it first calls
+    // this constructor, then calls setId("LIB-301"), etc.
+    public Room() {}
+
+    // ─── Convenience constructor for creating sample data ─────────────
+    public Room(String id, String name, int capacity) {
         this.id = id;
         this.name = name;
         this.capacity = capacity;
     }
 
-    // Getters (VERY IMPORTANT for JSON)
-    public int getId() {
-        return id;
-    }
+    // ─── Getters and Setters ──────────────────────────────────────────
+    // Jackson calls getters when converting Java → JSON
+    // Jackson calls setters when converting JSON → Java
 
-    public String getName() {
-        return name;
-    }
+    public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
 
-    public int getCapacity() {
-        return capacity;
-    }
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
 
-    // Setters (needed for POST later)
-    public void setId(int id) {
-        this.id = id;
-    }
+    public int getCapacity() { return capacity; }
+    public void setCapacity(int capacity) { this.capacity = capacity; }
 
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public void setCapacity(int capacity) {
-        this.capacity = capacity;
-    }
+    public List<String> getSensorIds() { return sensorIds; }
+    public void setSensorIds(List<String> sensorIds) { this.sensorIds = sensorIds; }
 }
