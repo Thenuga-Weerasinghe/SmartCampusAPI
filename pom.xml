@@ -1,34 +1,116 @@
+
+<?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 
-         http://maven.apache.org/xsd/maven-4.0.0.xsd">
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 
     <modelVersion>4.0.0</modelVersion>
 
+    <!-- WHO we are -->
     <groupId>com.smartcampus</groupId>
     <artifactId>SmartCampusAPI</artifactId>
-    <version>1.0-SNAPSHOT</version>
+    <version>1.0</version>
+    <packaging>jar</packaging>
+    <name>Smart Campus Sensor and Room Management API</name>
+
+    <properties>
+        <!-- Use Java 11 to compile -->
+        <maven.compiler.source>11</maven.compiler.source>
+        <maven.compiler.target>11</maven.compiler.target>
+        <!-- Store Jersey version in one place so we can update it easily -->
+        <jersey.version>2.41</jersey.version>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
 
     <dependencies>
 
+        <!-- ═══════════════════════════════════════════════════════
+             JERSEY + GRIZZLY: The web server that runs our API
+             Think of this as hiring a waiter + building a restaurant
+             ═══════════════════════════════════════════════════════ -->
         <dependency>
             <groupId>org.glassfish.jersey.containers</groupId>
             <artifactId>jersey-container-grizzly2-http</artifactId>
-            <version>3.1.5</version>
+            <version>${jersey.version}</version>
         </dependency>
 
-        <dependency>
-            <groupId>org.glassfish.jersey.media</groupId>
-            <artifactId>jersey-media-json-binding</artifactId>
-            <version>3.1.5</version>
-        </dependency>
-
+        <!-- ═══════════════════════════════════════════════════════
+             HK2: Jersey's dependency injection system
+             Think of this as the "manager" that connects components
+             ═══════════════════════════════════════════════════════ -->
         <dependency>
             <groupId>org.glassfish.jersey.inject</groupId>
             <artifactId>jersey-hk2</artifactId>
-            <version>3.1.5</version>
+            <version>${jersey.version}</version>
         </dependency>
 
-    </dependencies> 
+        <!-- ═══════════════════════════════════════════════════════
+             JACKSON: Converts Java objects ↔ JSON automatically
+             Think of this as a translator: Java speaks to JSON
+             ═══════════════════════════════════════════════════════ -->
+        <dependency>
+            <groupId>org.glassfish.jersey.media</groupId>
+            <artifactId>jersey-media-json-jackson</artifactId>
+            <version>${jersey.version}</version>
+        </dependency>
+
+    </dependencies>
+
+    <build>
+        <plugins>
+
+            <!-- ═══════════════════════════════════════════════════
+                 SHADE PLUGIN: Bundles everything into ONE fat JAR
+                 So you can run: java -jar SmartCampusAPI-1.0.jar
+                 ═══════════════════════════════════════════════════ -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-shade-plugin</artifactId>
+                <version>3.5.1</version>
+                <executions>
+                    <execution>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>shade</goal>
+                        </goals>
+                        <configuration>
+                            <transformers>
+                                <!-- Tell Java: start from Main.java -->
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                                    <mainClass>com.smartcampus.Main</mainClass>
+                                </transformer>
+                                <!-- Important for Jersey to find its providers -->
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
+                            </transformers>
+                            <!-- Remove signature files that cause errors -->
+                            <filters>
+                                <filter>
+                                    <artifact>*:*</artifact>
+                                    <excludes>
+                                        <exclude>META-INF/*.SF</exclude>
+                                        <exclude>META-INF/*.DSA</exclude>
+                                        <exclude>META-INF/*.RSA</exclude>
+                                    </excludes>
+                                </filter>
+                            </filters>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- ═══════════════════════════════════════════════════
+                 EXEC PLUGIN: Lets you run with: mvn exec:java
+                 ═══════════════════════════════════════════════════ -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.1.0</version>
+                <configuration>
+                    <mainClass>com.smartcampus.Main</mainClass>
+                </configuration>
+            </plugin>
+
+        </plugins>
+    </build>
 
 </project>
